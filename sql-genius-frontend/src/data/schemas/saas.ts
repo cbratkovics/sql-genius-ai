@@ -107,9 +107,9 @@ export const saasSchema: SchemaTemplate = {
   },
 
   relationships: [
-    { from: { table: 'users', column: 'org_id' }, to: { table: 'organizations', column: 'org_id' }, type: 'many-to-many' },
-    { from: { table: 'subscriptions', column: 'org_id' }, to: { table: 'organizations', column: 'org_id' }, type: 'one-to-one' },
-    { from: { table: 'usage_events', column: 'user_id' }, to: { table: 'users', column: 'user_id' }, type: 'many-to-many' },
+    { from: { table: 'users', column: 'org_id' }, to: { table: 'organizations', column: 'org_id' }, type: 'many-to-one' },
+    { from: { table: 'subscriptions', column: 'org_id' }, to: { table: 'organizations', column: 'org_id' }, type: 'many-to-one' },
+    { from: { table: 'usage_events', column: 'user_id' }, to: { table: 'users', column: 'user_id' }, type: 'many-to-one' },
   ],
 
   ddl: `

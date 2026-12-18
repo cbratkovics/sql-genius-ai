@@ -14,7 +14,6 @@ import { generateLocalSQL } from '../src/lib/sql/local-generator.ts';
 import { checkReadOnlyPolicy } from '../src/lib/sql/policy.ts';
 import { saasQueries } from '../src/data/queries/saas-queries.ts';
 
-test('e-commerce relationship metadata follows child foreign key to one parent',()=>{for(const relation of ecommerceSchema.relationships) assert.equal(relation.type,'many-to-one')});
 test('fixture independently distinguishes lines, units, and parent fan-out',()=>{const items=ecommerceSchema.sampleData.order_items;const order7=items.filter(row=>row.order_id===7);assert.equal(order7.length,3);assert.equal(order7.reduce((sum,row)=>sum+Number(row.quantity),0),8);const order1=ecommerceSchema.sampleData.orders.find(row=>row.order_id===1)!;assert.equal(order1.total_amount,1329.98);assert.equal(order7.length * Number(order1.total_amount),3989.94,'joining one header value to three child rows triples it')});
 test('corrected query language agrees with formulas',()=>{const ten=ecommerceQueries.find(q=>q.id==='ecom-010')!;assert.match(ten.sql,/SUM\(oi.quantity\)/);assert.match(ten.sql,/line_count/);const fourteen=ecommerceQueries.find(q=>q.id==='ecom-014')!;assert.doesNotMatch(`${fourteen.naturalLanguage} ${fourteen.description}`,/profit/i);assert.match(fourteen.sql,/SUM\(oi.quantity\)/);const churn=saasQueries.find(q=>q.id==='saas-006')!;assert.match(churn.sql,/No Activity History/);assert.doesNotMatch(churn.sql,/julianday\('now'\)/);const adoption=saasQueries.find(q=>q.id==='saas-007')!;assert.doesNotMatch(adoption.naturalLanguage,/rate/i);assert.match(saasQueries.find(q=>q.id==='saas-010')!.naturalLanguage,/distribution/i)});
 
@@ -25,6 +24,18 @@ for (const [schema, queries] of [
   [saasSchema, saasQueries],
   [socialSchema, socialQueries],
 ] as const) {
+  test(`${schema.id}: child foreign keys point to one parent`, () => {
+    const references = schema.ddl.match(/FOREIGN KEY /g) ?? [];
+    assert.equal(schema.relationships.length, references.length);
+    for (const { from, to, type } of schema.relationships) {
+      assert.equal(type, 'many-to-one', `${from.table}.${from.column}`);
+      const parent = schema.tables.find(t => t.name === to.table);
+      assert.ok(parent?.columns.some(c => c.name === to.column && c.primaryKey));
+      const childDDL = schema.ddl.split(`CREATE TABLE ${from.table} (`)[1].split(');')[0];
+      assert.ok(childDDL.includes(`FOREIGN KEY (${from.column}) REFERENCES ${to.table}(${to.column})`));
+    }
+  });
+
   test(`${schema.id}: every reviewed question selects executable, read-only SQL`, async () => {
     const SQL = await initSqlJs();
     const db = new SQL.Database();
