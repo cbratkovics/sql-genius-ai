@@ -116,7 +116,9 @@ export function useSQLQuery() {
         setError(null);
         const result = await db.executeQuery(sql);
         setResults(result);
-        toast.success(`Query executed successfully. ${result.rowCount} rows returned.`);
+        const rows = `${result.rowCount} ${result.rowCount === 1 ? 'row' : 'rows'}`;
+        const summary = result.truncated ? `Showing the first ${rows} (truncated).` : `${rows} returned.`;
+        toast.success(`Query executed successfully. ${summary}`);
         return result;
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Query execution failed';

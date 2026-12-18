@@ -169,6 +169,7 @@ test('offline schema switching and SQLite execution retain policy and preview bo
   }
   await executeSQL(page, 'WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM n WHERE x<501) SELECT x FROM n;');
   await expect(page.getByText('500 preview rows (truncated)', { exact: true })).toBeVisible();
+  await expect(page.getByRole('status', { name: 'Playground notifications' })).toContainText('Showing the first 500 rows (truncated).');
   await expect(page.getByRole('table').locator('tbody tr')).toHaveCount(500);
   await executeSQL(page, 'SELECT hex(zeroblob(500001)) AS oversized;');
   await expect(page.getByText(/1 MB collection limit/).last()).toBeVisible();
@@ -202,7 +203,8 @@ for (const [name, viewport] of [
 
     await executeSQL(page, 'SELECT 7 AS pointer_result;');
     await expect(page.getByRole('table')).toContainText('pointer_result');
-    await expect(status).toContainText('Query executed successfully');
+    await expect(status).toContainText('Query executed successfully. 1 row returned.');
+    await expect(page.getByText('1 preview row', { exact: true })).toBeVisible();
     await executeSQL(page, 'DELETE FROM products;');
     await expect(status).toContainText('Query blocked:');
     await status.scrollIntoViewIfNeeded();
