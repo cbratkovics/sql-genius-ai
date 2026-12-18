@@ -109,11 +109,11 @@ export const financeSchema: SchemaTemplate = {
   },
 
   relationships: [
-    { from: { table: 'accounts', column: 'customer_id' }, to: { table: 'customers', column: 'customer_id' }, type: 'many-to-many' },
-    { from: { table: 'transactions', column: 'from_account_id' }, to: { table: 'accounts', column: 'account_id' }, type: 'many-to-many' },
-    { from: { table: 'transactions', column: 'to_account_id' }, to: { table: 'accounts', column: 'account_id' }, type: 'many-to-many' },
-    { from: { table: 'cards', column: 'account_id' }, to: { table: 'accounts', column: 'account_id' }, type: 'many-to-many' },
-    { from: { table: 'fraud_alerts', column: 'transaction_id' }, to: { table: 'transactions', column: 'transaction_id' }, type: 'one-to-one' },
+    { from: { table: 'accounts', column: 'customer_id' }, to: { table: 'customers', column: 'customer_id' }, type: 'many-to-one' },
+    { from: { table: 'transactions', column: 'from_account_id' }, to: { table: 'accounts', column: 'account_id' }, type: 'many-to-one' },
+    { from: { table: 'transactions', column: 'to_account_id' }, to: { table: 'accounts', column: 'account_id' }, type: 'many-to-one' },
+    { from: { table: 'cards', column: 'account_id' }, to: { table: 'accounts', column: 'account_id' }, type: 'many-to-one' },
+    { from: { table: 'fraud_alerts', column: 'transaction_id' }, to: { table: 'transactions', column: 'transaction_id' }, type: 'many-to-one' },
   ],
 
   ddl: `

@@ -101,10 +101,10 @@ export const healthcareSchema: SchemaTemplate = {
   },
 
   relationships: [
-    { from: { table: 'appointments', column: 'patient_id' }, to: { table: 'patients', column: 'patient_id' }, type: 'many-to-many' },
-    { from: { table: 'appointments', column: 'doctor_id' }, to: { table: 'doctors', column: 'doctor_id' }, type: 'many-to-many' },
-    { from: { table: 'doctors', column: 'department_id' }, to: { table: 'departments', column: 'department_id' }, type: 'many-to-many' },
-    { from: { table: 'prescriptions', column: 'appointment_id' }, to: { table: 'appointments', column: 'appointment_id' }, type: 'many-to-many' },
+    { from: { table: 'appointments', column: 'patient_id' }, to: { table: 'patients', column: 'patient_id' }, type: 'many-to-one' },
+    { from: { table: 'appointments', column: 'doctor_id' }, to: { table: 'doctors', column: 'doctor_id' }, type: 'many-to-one' },
+    { from: { table: 'doctors', column: 'department_id' }, to: { table: 'departments', column: 'department_id' }, type: 'many-to-one' },
+    { from: { table: 'prescriptions', column: 'appointment_id' }, to: { table: 'appointments', column: 'appointment_id' }, type: 'many-to-one' },
   ],
 
   ddl: `

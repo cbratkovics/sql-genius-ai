@@ -106,16 +106,16 @@ ORDER BY u1.username;`,
     schemaId: 'social',
     category: 'business_intelligence',
     difficulty: 'advanced',
-    naturalLanguage: 'Show user growth and activity trends',
+    naturalLanguage: 'Show daily signups and cumulative user growth',
     sql: `SELECT DATE(created_at) AS signup_date,
        COUNT(*) AS new_users,
        SUM(COUNT(*)) OVER (ORDER BY DATE(created_at)) AS cumulative_users
 FROM users
 GROUP BY DATE(created_at)
 ORDER BY signup_date;`,
-    description: 'User acquisition funnel',
+    description: 'Daily and cumulative signups',
     explanation: 'Window function SUM OVER for running total',
-    tags: ['window functions', 'growth metrics', 'funnel'],
+    tags: ['window functions', 'growth metrics', 'signups'],
   },
   {
     id: 'social-008',

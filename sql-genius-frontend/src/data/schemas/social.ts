@@ -111,13 +111,13 @@ export const socialSchema: SchemaTemplate = {
   },
 
   relationships: [
-    { from: { table: 'posts', column: 'user_id' }, to: { table: 'users', column: 'user_id' }, type: 'many-to-many' },
-    { from: { table: 'comments', column: 'post_id' }, to: { table: 'posts', column: 'post_id' }, type: 'many-to-many' },
-    { from: { table: 'comments', column: 'user_id' }, to: { table: 'users', column: 'user_id' }, type: 'many-to-many' },
-    { from: { table: 'likes', column: 'user_id' }, to: { table: 'users', column: 'user_id' }, type: 'many-to-many' },
-    { from: { table: 'likes', column: 'post_id' }, to: { table: 'posts', column: 'post_id' }, type: 'many-to-many' },
-    { from: { table: 'follows', column: 'follower_id' }, to: { table: 'users', column: 'user_id' }, type: 'many-to-many' },
-    { from: { table: 'follows', column: 'following_id' }, to: { table: 'users', column: 'user_id' }, type: 'many-to-many' },
+    { from: { table: 'posts', column: 'user_id' }, to: { table: 'users', column: 'user_id' }, type: 'many-to-one' },
+    { from: { table: 'comments', column: 'post_id' }, to: { table: 'posts', column: 'post_id' }, type: 'many-to-one' },
+    { from: { table: 'comments', column: 'user_id' }, to: { table: 'users', column: 'user_id' }, type: 'many-to-one' },
+    { from: { table: 'likes', column: 'user_id' }, to: { table: 'users', column: 'user_id' }, type: 'many-to-one' },
+    { from: { table: 'likes', column: 'post_id' }, to: { table: 'posts', column: 'post_id' }, type: 'many-to-one' },
+    { from: { table: 'follows', column: 'follower_id' }, to: { table: 'users', column: 'user_id' }, type: 'many-to-one' },
+    { from: { table: 'follows', column: 'following_id' }, to: { table: 'users', column: 'user_id' }, type: 'many-to-one' },
   ],
 
   ddl: `
