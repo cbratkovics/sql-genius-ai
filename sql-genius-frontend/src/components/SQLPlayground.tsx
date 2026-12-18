@@ -404,7 +404,7 @@ export default function SQLPlayground() {
                       </table>
                     </div>
                     <div className="mt-4 flex items-center justify-between text-sm text-gray-400">
-                      <span>{sqlQuery.results.rowCount} preview rows{sqlQuery.results.truncated ? ' (truncated)' : ''}</span>
+                      <span>{sqlQuery.results.rowCount} preview {sqlQuery.results.rowCount === 1 ? 'row' : 'rows'}{sqlQuery.results.truncated ? ' (truncated)' : ''}</span>
                       <span className="text-green-400">Executed locally with SQLite · {sqlSource === 'curated' ? 'curated SQL' : 'edited/generated SQL'}</span>
                     </div>
                     <details className="mt-3 text-sm text-gray-300">
