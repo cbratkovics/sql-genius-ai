@@ -28,7 +28,7 @@ export const healthcareQueries: SampleQuery[] = [
     schemaId: 'healthcare',
     category: 'intermediate',
     difficulty: 'intermediate',
-    naturalLanguage: 'Show upcoming appointments',
+    naturalLanguage: 'Show scheduled appointments',
     sql: `SELECT a.appointment_date, p.first_name || ' ' || p.last_name AS patient_name,
        d.first_name || ' ' || d.last_name AS doctor_name, a.status
 FROM appointments a
@@ -49,7 +49,7 @@ ORDER BY a.appointment_date;`,
     sql: `SELECT d.doctor_id, d.first_name, d.last_name, d.specialization,
        COUNT(a.appointment_id) AS total_appointments,
        SUM(CASE WHEN a.status = 'completed' THEN 1 ELSE 0 END) AS completed,
-       SUM(CASE WHEN a.status = 'scheduled' THEN 1 ELSE 0 END) AS upcoming
+       SUM(CASE WHEN a.status = 'scheduled' THEN 1 ELSE 0 END) AS scheduled
 FROM doctors d
 LEFT JOIN appointments a ON d.doctor_id = a.doctor_id
 GROUP BY d.doctor_id, d.first_name, d.last_name, d.specialization
@@ -81,16 +81,15 @@ LIMIT 10;`,
     schemaId: 'healthcare',
     category: 'business_intelligence',
     difficulty: 'advanced',
-    naturalLanguage: 'Analyze patient visit frequency',
+    naturalLanguage: 'Analyze completed patient visit frequency',
     sql: `SELECT p.patient_id, p.first_name, p.last_name,
        COUNT(a.appointment_id) AS visit_count,
        MIN(a.appointment_date) AS first_visit,
        MAX(a.appointment_date) AS last_visit,
        ROUND(julianday(MAX(a.appointment_date)) - julianday(MIN(a.appointment_date)), 0) AS days_between_first_last
 FROM patients p
-LEFT JOIN appointments a ON p.patient_id = a.patient_id
+JOIN appointments a ON p.patient_id = a.patient_id AND a.status = 'completed'
 GROUP BY p.patient_id, p.first_name, p.last_name
-HAVING visit_count > 0
 ORDER BY visit_count DESC;`,
     description: 'Patient engagement metrics',
     explanation: 'Date calculations to analyze patient visit patterns',
@@ -101,9 +100,9 @@ ORDER BY visit_count DESC;`,
     schemaId: 'healthcare',
     category: 'intermediate',
     difficulty: 'intermediate',
-    naturalLanguage: 'Show department capacity utilization',
+    naturalLanguage: 'Count doctors and appointments by department',
     sql: `SELECT dep.name AS department, dep.floor,
-       COUNT(d.doctor_id) AS doctor_count,
+       COUNT(DISTINCT d.doctor_id) AS doctor_count,
        COUNT(a.appointment_id) AS total_appointments
 FROM departments dep
 LEFT JOIN doctors d ON dep.department_id = d.department_id
@@ -111,8 +110,8 @@ LEFT JOIN appointments a ON d.doctor_id = a.doctor_id
 GROUP BY dep.department_id, dep.name, dep.floor
 ORDER BY total_appointments DESC;`,
     description: 'Department resource analysis',
-    explanation: 'Multiple LEFT JOINs to include departments without doctors/appointments',
-    tags: ['capacity planning', 'departments', 'resources'],
+    explanation: 'Count each doctor once across appointments. The fixture has no capacity denominator.',
+    tags: ['departments', 'doctors', 'appointments'],
   },
   {
     id: 'health-008',
@@ -121,7 +120,7 @@ ORDER BY total_appointments DESC;`,
     difficulty: 'advanced',
     naturalLanguage: 'Find patients with multiple prescriptions',
     sql: `SELECT p.patient_id, p.first_name, p.last_name,
-       GROUP_CONCAT(DISTINCT pr.medication, ', ') AS medications,
+       GROUP_CONCAT(DISTINCT pr.medication) AS medications,
        COUNT(DISTINCT pr.prescription_id) AS prescription_count
 FROM patients p
 JOIN appointments a ON p.patient_id = a.patient_id

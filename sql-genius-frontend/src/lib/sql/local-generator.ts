@@ -32,14 +32,16 @@ export function generateLocalSQL(question: string, schema: SchemaTemplate, sampl
   const normalized=normalize(question);
   if (!normalized) return {kind:'unsupported', explanation:'Enter a question before choosing SQL.', assumptions:[], missing:['A non-empty business question']};
   if (!schema.tables.length) return {kind:'unsupported', explanation:'This schema has no inspectable tables.', assumptions:[], missing:['A valid loaded schema']};
-  if (schema.id==='ecommerce' && /\bbest customers?\b/.test(normalized)) return {kind:'clarification', question:'How should “best” be defined?', options:BEST_CUSTOMER_OPTIONS, explanation:'The ranking changes with the metric and eligible population. Choose a supported definition; both use the fixture period.', assumptions:[]};
   const unsupported:string[]=[];
   if (/\bprofit(ability)?\b/.test(normalized)) unsupported.push('Product cost data is required to calculate profit.');
-  if (/\b(predicted?|forecast)\b.*\b(lifetime|churn|growth)\b|\bcaus(e|al|ality)\b/.test(normalized)) unsupported.push('A validated predictive or causal method and suitable history are required.');
+  if (/\b(predict(?:ed)?|forecast)\b.*\b(lifetime|churn|growth)\b|\bcaus(e|al|ality)\b/.test(normalized)) unsupported.push('A validated predictive or causal method and suitable history are required.');
   if (unsupported.length) { const selected=bestTable(question,schema); return {kind:'unsupported', explanation:'The requested conclusion is not supported by this synthetic fixture.', assumptions:[], missing:unsupported, exploration:selected?{label:'Explore available data',sql:`SELECT *\nFROM ${quoteIdentifier(selected.table.name)}\nLIMIT 100;`}:undefined}; }
+  // Normalization removes date separators. A fuzzy match must never replace an
+  // explicit date or quantity with a different value from the reviewed example.
+  const constraints = /\b(no|never|not|without|before|after|between|over|under|more than|less than|ascending|oldest|exclude|excluding|only)\b|\d/.test(normalized);
+  if (!constraints && schema.id==='ecommerce' && /\bbest customers?\b/.test(normalized)) return {kind:'clarification', question:'How should “best” be defined?', options:BEST_CUSTOMER_OPTIONS, explanation:'The ranking changes with the metric and eligible population. Choose a supported definition; both use the fixture period.', assumptions:[]};
   const ranked=samples.map((sample,index)=>({sample,index,score:similarity(question,sample)})).sort((a,b)=>b.score-a.score||a.index-b.index);
   const exact=ranked.find(({sample})=>normalize(sample.naturalLanguage)===normalized); const best=exact??ranked[0];
-  const constraints=/\b(not|without|before|after|between|over|under|more than|less than|ascending|oldest|excluding?|only)\b|\b\d{4}-\d{2}-\d{2}\b|\$\d+/.test(normalized);
   const tied=!exact && ranked.length>1 && ranked[0].score===ranked[1].score && ranked[0].score>0;
   if (best && (exact || (best.score>=0.66 && !constraints && !tied))) return {kind:'supported',sql:best.sample.sql,sampleId:best.sample.id,retrievalScore:best.score,explanation:`Matched the reviewed “${best.sample.description}” intent.`,assumptions:['Results use the selected bundled fixture and SQLite semantics.']};
   if (tied || constraints) return {kind:'clarification',question:'Which reviewed definition and constraints should apply?',options:[],explanation:'The request contains an unsupported constraint or maps equally to multiple templates, so no answer SQL was selected.',assumptions:[]};
